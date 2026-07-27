@@ -1,150 +1,684 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101813">
-  <title>Миссия 1 — Найди виновного</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Редстоун-узел портала</title>
+<style>
+:root{
+  --bg:#071008;
+  --panel:#101b12;
+  --border:#39583e;
+  --text:#edf5e8;
+  --muted:#90a88c;
+  --green:#7bd65c;
+  --amber:#ffd166;
+  --red:#e53935;
+  --red-hot:#ff5b4f;
+  --stone:#4b514d;
+  --stone2:#333936;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  min-height:100%;
+  background:#071008;
+  color:var(--text);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body{
+  background:
+    linear-gradient(rgba(85,140,83,.1) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(85,140,83,.1) 1px,transparent 1px),
+    radial-gradient(circle at 50% 0,#18391e 0,#071008 56%);
+  background-size:30px 30px,30px 30px,auto;
+}
+.wrap{
+  width:min(860px,calc(100% - 16px));
+  margin:auto;
+  padding:12px 0 28px;
+}
+.panel{
+  background:rgba(11,22,13,.96);
+  border:3px solid var(--border);
+  box-shadow:7px 7px 0 #020503;
+}
+.header{
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+}
+.kicker{
+  color:var(--green);
+  font-weight:900;
+  font-size:10px;
+  letter-spacing:.08em;
+}
+h1{
+  margin:8px 0 0;
+  font-size:clamp(20px,4.6vw,31px);
+  line-height:1.15;
+}
+.status{
+  align-self:flex-start;
+  border:2px solid #704139;
+  color:#ff8d83;
+  padding:9px 11px;
+  font-weight:900;
+  font-size:10px;
+}
+.status i{
+  display:inline-block;
+  width:9px;
+  height:9px;
+  margin-right:7px;
+  background:#ff6657;
+  box-shadow:0 0 12px #ff6657;
+}
+.status.online{
+  border-color:#4f794c;
+  color:#a9f590;
+}
+.status.online i{
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+.story{
+  margin-top:13px;
+  padding:14px;
+  line-height:1.5;
+}
+.story-title{
+  margin:0 0 7px;
+  color:var(--amber);
+  font-weight:900;
+}
+.story p{margin:7px 0}
+.task{
+  border-left:4px solid var(--green);
+  padding-left:11px;
+  color:#dce9d8;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  margin-top:13px;
+}
+.stats div{
+  background:#09110b;
+  border:1px solid #29432e;
+  padding:9px 5px;
+  text-align:center;
+}
+.stats small{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  margin-bottom:4px;
+}
+.stats b{font-size:18px}
+.game-panel{
+  margin-top:13px;
+  padding:10px;
+  overflow:hidden;
+}
+.board{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:5px;
+  width:min(100%,620px);
+  margin:auto;
+  touch-action:manipulation;
+}
+.tile{
+  position:relative;
+  aspect-ratio:1;
+  border:3px solid #252b27;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.08),transparent 35%),
+    linear-gradient(#505854,#353b38);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.04),3px 3px 0 #050705;
+  border-radius:5px;
+  padding:0;
+  min-width:0;
+  cursor:pointer;
+  touch-action:manipulation;
+  transition:transform .12s steps(2,end),filter .15s;
+}
+.tile:active{transform:scale(.94)}
+.tile.powered{
+  filter:brightness(1.14);
+  box-shadow:
+    inset 0 0 0 2px rgba(255,255,255,.07),
+    0 0 14px rgba(255,65,54,.35),
+    3px 3px 0 #050705;
+}
+.tile.bad{
+  animation:warn .35s linear;
+}
+@keyframes warn{
+  50%{filter:brightness(1.6) saturate(1.4)}
+}
+.wire{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.segment{
+  position:absolute;
+  background:#611514;
+  border:2px solid #2b0808;
+  border-radius:4px;
+  box-shadow:inset 0 1px rgba(255,255,255,.12);
+  transition:background .18s,box-shadow .18s;
+}
+.powered .segment{
+  background:var(--red-hot);
+  border-color:#7b1612;
+  box-shadow:
+    0 0 7px rgba(255,77,66,.9),
+    inset 0 1px rgba(255,255,255,.35);
+}
+.segment.n{left:42%;top:0;width:16%;height:52%}
+.segment.e{right:0;top:42%;width:52%;height:16%}
+.segment.s{left:42%;bottom:0;width:16%;height:52%}
+.segment.w{left:0;top:42%;width:52%;height:16%}
+.core{
+  position:absolute;
+  left:34%;
+  top:34%;
+  width:32%;
+  height:32%;
+  border-radius:4px;
+  background:#6b1715;
+  border:2px solid #2b0808;
+  transition:background .18s,box-shadow .18s;
+}
+.powered .core{
+  background:var(--red-hot);
+  border-color:#7b1612;
+  box-shadow:0 0 9px rgba(255,77,66,.9);
+}
+.source .core{
+  background:#9d1b18;
+  border-color:#4c0a09;
+}
+.source::after{
+  content:"⚡";
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-size:clamp(15px,4vw,27px);
+  z-index:3;
+  text-shadow:0 0 8px #ffdf72;
+}
+.lamp .core{
+  background:#343025;
+  border-color:#17150e;
+}
+.lamp::after{
+  content:"";
+  position:absolute;
+  inset:18%;
+  border-radius:6px;
+  background:#39362b;
+  border:3px solid #1e1d17;
+  z-index:2;
+  transition:background .2s,box-shadow .2s;
+}
+.lamp.powered::after{
+  background:#ffe76a;
+  border-color:#8c741b;
+  box-shadow:0 0 18px #ffe76a,0 0 34px rgba(255,231,106,.55);
+}
+.message{
+  min-height:26px;
+  margin:16px 4px 0;
+  text-align:center;
+  color:var(--amber);
+  font-weight:900;
+  font-size:11px;
+  line-height:1.5;
+}
+.controls{
+  display:flex;
+  gap:10px;
+  margin-top:13px;
+}
+button.control{
+  flex:1;
+  border:3px solid #607963;
+  background:#1c3120;
+  color:var(--text);
+  padding:13px 8px;
+  font:900 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  box-shadow:4px 4px 0 #020503;
+}
+button.control:active{
+  transform:translate(3px,3px);
+  box-shadow:1px 1px 0 #020503;
+}
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:rgba(2,7,3,.95);
+}
+.hidden{display:none}
+.card{
+  width:min(610px,100%);
+  padding:30px 20px;
+  text-align:center;
+  background:#101d12;
+  border:4px solid #649561;
+  box-shadow:10px 10px 0 #020503,0 0 42px rgba(105,220,91,.2);
+}
+.check{
+  width:76px;
+  height:76px;
+  margin:0 auto 20px;
+  display:grid;
+  place-items:center;
+  background:var(--green);
+  color:#071008;
+  font-size:42px;
+  font-weight:900;
+}
+.card h2{
+  font-size:clamp(22px,5vw,34px);
+  margin:10px 0 13px;
+}
+.loader{
+  height:18px;
+  margin:20px 0;
+  border:2px solid #486d4a;
+  background:#09110a;
+  padding:3px;
+}
+.loader span{
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--green);
+  animation:load 1.3s steps(10,end) forwards;
+}
+@keyframes load{to{width:100%}}
+.target{
+  margin:23px 0 17px;
+  padding:17px 10px;
+  border:2px solid #4c724e;
+  background:#09110a;
+}
+.target small{
+  display:block;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.target strong{
+  display:block;
+  color:#e9f28e;
+  font-size:clamp(18px,4.5vw,27px);
+}
+.note{
+  line-height:1.55;
+  color:#dce8d7;
+}
+@media(max-width:620px){
+  .header{flex-direction:column}
+  .status{align-self:flex-start}
+  .story{font-size:13px}
+  .game-panel{padding:7px}
+  .board{gap:4px}
+  .tile{border-width:2px;box-shadow:2px 2px 0 #050705}
+}
+</style>
 </head>
 <body>
-  <main class="game-shell">
-    <section class="top-panel">
-      <div class="mission-row">
-        <span>МИССИЯ 1 ИЗ 5</span>
-        <span id="progressText">20%</span>
-      </div>
-      <div class="progress" aria-label="Прогресс миссии">
-        <div class="progress__fill"></div>
-      </div>
-    </section>
+<main class="wrap">
+  <section class="panel header">
+    <div>
+      <div class="kicker">СИСТЕМА ПОРТАЛА // СИЛОВОЙ КОНТУР 04</div>
+      <h1>ПОВРЕЖДЁННАЯ РЕДСТОУН-СХЕМА</h1>
+    </div>
+    <div id="status" class="status"><i></i>OFFLINE</div>
+  </section>
 
-    <header class="hero">
-      <p class="eyebrow">СИСТЕМНОЕ ИСПЫТАНИЕ</p>
-      <h1>КТО СЛОМАЛ ПОРТАЛ?</h1>
-      <p class="hero__text">
-        Четыре существа были рядом с порталом в момент сбоя.
-        Каждый оставил показание, но <strong>правду говорит только один</strong>.
-      </p>
-    </header>
+  <section class="panel story">
+    <p class="story-title">СООБЩЕНИЕ СИСТЕМЫ</p>
+    <p>Кабели распутаны, но энергетический импульс всё ещё не достигает ядра портала.</p>
+    <p class="task"><b>ЗАДАЧА:</b> нажимай на каменные блоки, чтобы поворачивать редстоун-линии. Соедини источник энергии со всеми участками цепи и активируй лампу.</p>
 
-    <section class="rules pixel-panel">
-      <div class="rules__icon">⚠</div>
-      <div>
-        <h2>ПРАВИЛО</h2>
-        <p>Определи виновного так, чтобы правдивым оказалось ровно одно показание.</p>
-      </div>
-    </section>
+    <div class="stats">
+      <div><small>ПОЛЕ</small><b>6×6</b></div>
+      <div><small>ХОДЫ</small><b id="moves">0</b></div>
+      <div><small>ПИТАНИЕ</small><b id="power">0%</b></div>
+    </div>
+  </section>
 
-    <section class="suspects" aria-label="Подозреваемые">
-      <button class="suspect-card" data-suspect="zombie" type="button">
-        <span class="suspect-card__portrait portrait--zombie" aria-hidden="true">🧟</span>
-        <span class="suspect-card__name">ЗОМБИ</span>
-        <span class="suspect-card__speech">«Это сделал крипер»</span>
-        <span class="suspect-card__select">ВЫБРАТЬ</span>
-      </button>
+  <section class="panel game-panel">
+    <div id="board" class="board" aria-label="Редстоун-головоломка"></div>
+  </section>
 
-      <button class="suspect-card" data-suspect="creeper" type="button">
-        <span class="suspect-card__portrait portrait--creeper" aria-hidden="true">🟩</span>
-        <span class="suspect-card__name">КРИПЕР</span>
-        <span class="suspect-card__speech">«Это сделал скелет»</span>
-        <span class="suspect-card__select">ВЫБРАТЬ</span>
-      </button>
+  <p id="message" class="message">ПОВОРАЧИВАЙ БЛОКИ И ВОССТАНОВИ ЦЕПЬ</p>
 
-      <button class="suspect-card" data-suspect="skeleton" type="button">
-        <span class="suspect-card__portrait portrait--skeleton" aria-hidden="true">💀</span>
-        <span class="suspect-card__name">СКЕЛЕТ</span>
-        <span class="suspect-card__speech">«Я невиновен»</span>
-        <span class="suspect-card__select">ВЫБРАТЬ</span>
-      </button>
+  <div class="controls">
+    <button id="reset" class="control">ПЕРЕЗАПУСК</button>
+    <button id="hint" class="control">ПОДСКАЗКА</button>
+  </div>
+</main>
 
-      <button class="suspect-card" data-suspect="villager" type="button">
-        <span class="suspect-card__portrait portrait--villager" aria-hidden="true">🧑‍🌾</span>
-        <span class="suspect-card__name">ЖИТЕЛЬ</span>
-        <span class="suspect-card__speech">«Крипер врёт»</span>
-        <span class="suspect-card__select">ВЫБРАТЬ</span>
-      </button>
-    </section>
+<section id="success" class="overlay hidden">
+  <div class="card">
+    <div class="check">✓</div>
+    <div class="kicker">СИСТЕМА ПОРТАЛА</div>
+    <h2>ПИТАНИЕ ВОССТАНОВЛЕНО</h2>
+    <p>Энергия достигла ядра портала. Выполняется расшифровка координат…</p>
+    <div class="loader"><span></span></div>
+    <div class="target">
+      <small>СЛЕДУЮЩАЯ ТОЧКА</small>
+      <strong>ХРАНИЛИЩЕ ЗНАНИЙ</strong>
+    </div>
+    <p class="note">Внутри слишком темно. Используй найденный источник света, чтобы обнаружить следующее сообщение.</p>
+  </div>
+</section>
 
-    <section class="control-panel pixel-panel">
-      <div class="selection">
-        <span class="selection__label">ВЫБРАНО:</span>
-        <span id="selectedName" class="selection__value">НИКТО</span>
-      </div>
+<script>
+const SIZE=6;
+const N=1,E=2,S=4,W=8;
+const DIRS=[
+  {bit:N,dr:-1,dc:0,opp:S},
+  {bit:E,dr:0,dc:1,opp:W},
+  {bit:S,dr:1,dc:0,opp:N},
+  {bit:W,dr:0,dc:-1,opp:E}
+];
 
-      <button id="checkButton" class="main-button" type="button" disabled>
-        ПРОВЕРИТЬ ОТВЕТ
-      </button>
+const boardEl=document.getElementById('board');
+const movesEl=document.getElementById('moves');
+const powerEl=document.getElementById('power');
+const msg=document.getElementById('message');
+const statusEl=document.getElementById('status');
+const successEl=document.getElementById('success');
 
-      <button id="hintButton" class="secondary-button" type="button">
-        ПОЛУЧИТЬ ПОДСКАЗКУ
-      </button>
+let tiles=[];
+let moves=0;
+let solved=false;
+let sourceIndex=0;
+let lampIndex=35;
+let hintUsed=0;
 
-      <p id="feedback" class="feedback" aria-live="polite"></p>
-    </section>
+function mulberry32(seed){
+  return function(){
+    let t=seed+=0x6D2B79F5;
+    t=Math.imul(t^t>>>15,t|1);
+    t^=t+Math.imul(t^t>>>7,t|61);
+    return((t^t>>>14)>>>0)/4294967296;
+  }
+}
 
-    <section id="hintPanel" class="hint-panel pixel-panel" hidden>
-      <h2>ПОДСКАЗКА</h2>
-      <p>
-        Представь по очереди, что виноват каждый из четырёх.
-        Для каждого варианта проверь все показания и посчитай, сколько из них становятся правдивыми.
-      </p>
-    </section>
+function rotateMask(mask,turns=1){
+  let m=mask;
+  for(let i=0;i<turns;i++){
+    m=((m<<1)&15)|((m>>3)&1);
+  }
+  return m;
+}
 
-    <section id="successScreen" class="success-screen" hidden>
-      <div class="portal" aria-hidden="true">
-        <div class="portal__core"></div>
-      </div>
+function makeSolvedTree(){
+  const rand=mulberry32(20260728);
+  const visited=Array(SIZE*SIZE).fill(false);
+  const masks=Array(SIZE*SIZE).fill(0);
+  const stack=[0];
+  visited[0]=true;
 
-      <p class="eyebrow">ДОСТУП РАЗРЕШЁН</p>
-      <h2>ВИНОВНЫЙ НАЙДЕН</h2>
-      <p class="success-screen__answer">Портал сломал <strong>СКЕЛЕТ</strong>.</p>
+  while(stack.length){
+    const cur=stack[stack.length-1];
+    const r=Math.floor(cur/SIZE),c=cur%SIZE;
+    const options=DIRS
+      .map(d=>({d,nr:r+d.dr,nc:c+d.dc}))
+      .filter(x=>x.nr>=0&&x.nr<SIZE&&x.nc>=0&&x.nc<SIZE&&!visited[x.nr*SIZE+x.nc]);
 
-      <div class="logic-proof pixel-panel">
-        <h3>ПОЧЕМУ?</h3>
-        <ul>
-          <li>Зомби солгал: виноват не крипер.</li>
-          <li>Крипер сказал правду: виноват скелет.</li>
-          <li>Скелет солгал: он не невиновен.</li>
-          <li>Житель солгал: крипер не врёт.</li>
-        </ul>
-        <p><strong>Правдиво ровно одно показание.</strong></p>
-      </div>
+    if(!options.length){
+      stack.pop();
+      continue;
+    }
 
-      <div class="scan-panel pixel-panel">
-<span class="coordinates__label">ПРОВЕРКА ИГРОКА</span>
+    for(let i=options.length-1;i>0;i--){
+      const j=Math.floor(rand()*(i+1));
+      [options[i],options[j]]=[options[j],options[i]];
+    }
 
-<div class="scan-row"><span>Здоровье</span><strong class="scan-ok">✔</strong></div>
-<div class="scan-row"><span>Инвентарь</span><strong class="scan-warning">1/9</strong></div>
-<div class="scan-row"><span>Экипировка</span><strong class="scan-error">✖</strong></div>
-<div class="scan-row"><span>Готовность</span><strong class="scan-error">✖</strong></div>
-</div>
+    const pick=options[0];
+    const ni=pick.nr*SIZE+pick.nc;
+    masks[cur]|=pick.d.bit;
+    masks[ni]|=pick.d.opp;
+    visited[ni]=true;
+    stack.push(ni);
+  }
 
-<div class="coordinates pixel-panel">
-<span class="coordinates__label">МИССИЯ №2</span>
+  // Выбираем лампу как наиболее удалённую вершину от источника.
+  const dist=Array(SIZE*SIZE).fill(-1);
+  dist[0]=0;
+  const q=[0];
+  while(q.length){
+    const i=q.shift(),r=Math.floor(i/SIZE),c=i%SIZE;
+    for(const d of DIRS){
+      if(!(masks[i]&d.bit))continue;
+      const ni=(r+d.dr)*SIZE+(c+d.dc);
+      if(dist[ni]===-1){dist[ni]=dist[i]+1;q.push(ni)}
+    }
+  }
+  let far=0;
+  dist.forEach((v,i)=>{if(v>dist[far])far=i});
+  sourceIndex=0;
+  lampIndex=far;
 
-<p><strong>Подготовка</strong></p>
+  return masks;
+}
 
-<p>Цель:</p>
+function symmetryPeriod(mask){
+  if(mask===15)return 1;
+  if(mask===5||mask===10)return 2;
+  return 4;
+}
 
-<p style="font-size:22px;">☐ Экипироваться</p>
+function init(){
+  const solvedMasks=makeSolvedTree();
+  const rand=mulberry32(731942);
+  tiles=solvedMasks.map((mask,i)=>{
+    const period=symmetryPeriod(mask);
+    let turns=Math.floor(rand()*period);
+    if(i===sourceIndex||i===lampIndex){
+      turns=(turns+1)%period;
+    }
+    return{
+      solved:mask,
+      mask:rotateMask(mask,turns),
+      rotation:turns,
+      period,
+      el:null
+    };
+  });
 
-<p class="mission-clue">После выполнения<br>вернуться в систему.</p>
-</div>
+  if(tiles.every(t=>t.mask===t.solved)){
+    tiles[10].mask=rotateMask(tiles[10].mask,1);
+    tiles[10].rotation=(tiles[10].rotation+1)%tiles[10].period;
+  }
 
-<div class="artifact-preview pixel-panel">
-<p style="font-size:20px;color:#9fe870;">Ожидание выполнения задания...</p>
-<p style="font-size:26px;">▌</p>
-</div>
+  moves=0;
+  solved=false;
+  hintUsed=0;
+  movesEl.textContent='0';
+  successEl.classList.add('hidden');
+  statusEl.classList.remove('online');
+  statusEl.innerHTML='<i></i>OFFLINE';
+  msg.textContent='ПОВОРАЧИВАЙ БЛОКИ И ВОССТАНОВИ ЦЕПЬ';
+  render();
+  updatePower();
+}
 
-<button id="restartButton"  class="secondary-button" type="button">
-        ПРОЙТИ ЕЩЁ РАЗ
-      </button>
-    </section>
-  </main>
+function render(){
+  boardEl.innerHTML='';
+  tiles.forEach((tile,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tile';
+    btn.type='button';
+    btn.setAttribute('aria-label',`Блок ${i+1}`);
+    if(i===sourceIndex)btn.classList.add('source');
+    if(i===lampIndex)btn.classList.add('lamp');
 
-  <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+    const wire=document.createElement('span');
+    wire.className='wire';
 
-  <script src="script.js"></script>
+    [['n',N],['e',E],['s',S],['w',W]].forEach(([cls,bit])=>{
+      const seg=document.createElement('span');
+      seg.className='segment '+cls;
+      seg.dataset.bit=bit;
+      wire.appendChild(seg);
+    });
+
+    const core=document.createElement('span');
+    core.className='core';
+    wire.appendChild(core);
+    btn.appendChild(wire);
+
+    btn.addEventListener('click',()=>turnTile(i));
+    tile.el=btn;
+    boardEl.appendChild(btn);
+    refreshTile(i);
+  });
+}
+
+function refreshTile(i){
+  const t=tiles[i],el=t.el;
+  el.querySelectorAll('.segment').forEach(seg=>{
+    seg.style.display=(t.mask&Number(seg.dataset.bit))?'block':'none';
+  });
+}
+
+function turnTile(i){
+  if(solved)return;
+  const t=tiles[i];
+  t.mask=rotateMask(t.mask,1);
+  t.rotation=(t.rotation+1)%t.period;
+  moves++;
+  movesEl.textContent=moves;
+  refreshTile(i);
+  if(navigator.vibrate)navigator.vibrate(18);
+  updatePower();
+}
+
+function connectedPowered(){
+  const powered=new Set([sourceIndex]);
+  const q=[sourceIndex];
+
+  while(q.length){
+    const i=q.shift();
+    const r=Math.floor(i/SIZE),c=i%SIZE;
+    for(const d of DIRS){
+      if(!(tiles[i].mask&d.bit))continue;
+      const nr=r+d.dr,nc=c+d.dc;
+      if(nr<0||nr>=SIZE||nc<0||nc>=SIZE)continue;
+      const ni=nr*SIZE+nc;
+      if(!(tiles[ni].mask&d.opp))continue;
+      if(!powered.has(ni)){
+        powered.add(ni);
+        q.push(ni);
+      }
+    }
+  }
+  return powered;
+}
+
+function hasLeaks(){
+  for(let i=0;i<tiles.length;i++){
+    const r=Math.floor(i/SIZE),c=i%SIZE;
+    for(const d of DIRS){
+      if(!(tiles[i].mask&d.bit))continue;
+      const nr=r+d.dr,nc=c+d.dc;
+      if(nr<0||nr>=SIZE||nc<0||nc>=SIZE)return true;
+      const ni=nr*SIZE+nc;
+      if(!(tiles[ni].mask&d.opp))return true;
+    }
+  }
+  return false;
+}
+
+function updatePower(){
+  const powered=connectedPowered();
+
+  tiles.forEach((t,i)=>{
+    t.el.classList.toggle('powered',powered.has(i));
+  });
+
+  const pct=Math.round(powered.size/tiles.length*100);
+  powerEl.textContent=pct+'%';
+
+  if(powered.has(lampIndex)){
+    msg.textContent='ЛАМПА ПОЛУЧАЕТ ПИТАНИЕ. ПРОВЕРЯЮ ВСЮ СХЕМУ…';
+  }else if(pct>=70){
+    msg.textContent='СИГНАЛ БЛИЗКО. ПРОВЕРЬ НЕПОДКЛЮЧЁННЫЕ ВЕТКИ.';
+  }else if(pct>=35){
+    msg.textContent='ЧАСТЬ ЦЕПИ АКТИВНА. ПРОДОЛЖАЙ.';
+  }else{
+    msg.textContent='ПОВОРАЧИВАЙ БЛОКИ И ВОССТАНОВИ ЦЕПЬ';
+  }
+
+  const exact=tiles.every(t=>t.mask===t.solved);
+  if(exact&&!hasLeaks()&&powered.size===tiles.length){
+    win();
+  }
+}
+
+function win(){
+  if(solved)return;
+  solved=true;
+  statusEl.classList.add('online');
+  statusEl.innerHTML='<i></i>ONLINE';
+  msg.textContent='ПИТАНИЕ ВОССТАНОВЛЕНО';
+  if(navigator.vibrate)navigator.vibrate([70,40,120]);
+  setTimeout(()=>successEl.classList.remove('hidden'),650);
+}
+
+function hint(){
+  if(solved)return;
+  const wrong=tiles
+    .map((t,i)=>({t,i}))
+    .filter(x=>x.t.mask!==x.t.solved);
+
+  if(!wrong.length)return;
+
+  // Сначала подсказываем ближайший к уже запитанной области блок.
+  const powered=connectedPowered();
+  let pick=wrong.find(x=>{
+    const r=Math.floor(x.i/SIZE),c=x.i%SIZE;
+    return DIRS.some(d=>{
+      const nr=r+d.dr,nc=c+d.dc;
+      return nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE&&powered.has(nr*SIZE+nc);
+    });
+  })||wrong[0];
+
+  pick.t.el.classList.remove('bad');
+  void pick.t.el.offsetWidth;
+  pick.t.el.classList.add('bad');
+
+  hintUsed++;
+  if(hintUsed===1){
+    msg.textContent='ПОДСКАЗКА: ОБРАТИ ВНИМАНИЕ НА МИГАЮЩИЙ БЛОК.';
+  }else{
+    msg.textContent='МИГАЮЩИЙ БЛОК ПОВЁРНУТ НЕПРАВИЛЬНО.';
+  }
+}
+
+document.getElementById('reset').addEventListener('click',init);
+document.getElementById('hint').addEventListener('click',hint);
+
+init();
+</script>
 </body>
 </html>
