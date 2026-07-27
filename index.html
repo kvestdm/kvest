@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101813">
+  <title>Миссия 1 — Найди виновного</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <section class="top-panel">
+      <div class="mission-row">
+        <span>МИССИЯ 1 ИЗ 5</span>
+        <span id="progressText">20%</span>
+      </div>
+      <div class="progress" aria-label="Прогресс миссии">
+        <div class="progress__fill"></div>
+      </div>
+    </section>
+
+    <header class="hero">
+      <p class="eyebrow">СИСТЕМНОЕ ИСПЫТАНИЕ</p>
+      <h1>КТО СЛОМАЛ ПОРТАЛ?</h1>
+      <p class="hero__text">
+        Четыре существа были рядом с порталом в момент сбоя.
+        Каждый оставил показание, но <strong>правду говорит только один</strong>.
+      </p>
+    </header>
+
+    <section class="rules pixel-panel">
+      <div class="rules__icon">⚠</div>
+      <div>
+        <h2>ПРАВИЛО</h2>
+        <p>Определи виновного так, чтобы правдивым оказалось ровно одно показание.</p>
+      </div>
+    </section>
+
+    <section class="suspects" aria-label="Подозреваемые">
+      <button class="suspect-card" data-suspect="zombie" type="button">
+        <span class="suspect-card__portrait portrait--zombie" aria-hidden="true">🧟</span>
+        <span class="suspect-card__name">ЗОМБИ</span>
+        <span class="suspect-card__speech">«Это сделал крипер»</span>
+        <span class="suspect-card__select">ВЫБРАТЬ</span>
+      </button>
+
+      <button class="suspect-card" data-suspect="creeper" type="button">
+        <span class="suspect-card__portrait portrait--creeper" aria-hidden="true">🟩</span>
+        <span class="suspect-card__name">КРИПЕР</span>
+        <span class="suspect-card__speech">«Это сделал скелет»</span>
+        <span class="suspect-card__select">ВЫБРАТЬ</span>
+      </button>
+
+      <button class="suspect-card" data-suspect="skeleton" type="button">
+        <span class="suspect-card__portrait portrait--skeleton" aria-hidden="true">💀</span>
+        <span class="suspect-card__name">СКЕЛЕТ</span>
+        <span class="suspect-card__speech">«Я невиновен»</span>
+        <span class="suspect-card__select">ВЫБРАТЬ</span>
+      </button>
+
+      <button class="suspect-card" data-suspect="villager" type="button">
+        <span class="suspect-card__portrait portrait--villager" aria-hidden="true">🧑‍🌾</span>
+        <span class="suspect-card__name">ЖИТЕЛЬ</span>
+        <span class="suspect-card__speech">«Крипер врёт»</span>
+        <span class="suspect-card__select">ВЫБРАТЬ</span>
+      </button>
+    </section>
+
+    <section class="control-panel pixel-panel">
+      <div class="selection">
+        <span class="selection__label">ВЫБРАНО:</span>
+        <span id="selectedName" class="selection__value">НИКТО</span>
+      </div>
+
+      <button id="checkButton" class="main-button" type="button" disabled>
+        ПРОВЕРИТЬ ОТВЕТ
+      </button>
+
+      <button id="hintButton" class="secondary-button" type="button">
+        ПОЛУЧИТЬ ПОДСКАЗКУ
+      </button>
+
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <section id="hintPanel" class="hint-panel pixel-panel" hidden>
+      <h2>ПОДСКАЗКА</h2>
+      <p>
+        Представь по очереди, что виноват каждый из четырёх.
+        Для каждого варианта проверь все показания и посчитай, сколько из них становятся правдивыми.
+      </p>
+    </section>
+
+    <section id="successScreen" class="success-screen" hidden>
+      <div class="portal" aria-hidden="true">
+        <div class="portal__core"></div>
+      </div>
+
+      <p class="eyebrow">ДОСТУП РАЗРЕШЁН</p>
+      <h2>ВИНОВНЫЙ НАЙДЕН</h2>
+      <p class="success-screen__answer">Портал сломал <strong>СКЕЛЕТ</strong>.</p>
+
+      <div class="logic-proof pixel-panel">
+        <h3>ПОЧЕМУ?</h3>
+        <ul>
+          <li>Зомби солгал: виноват не крипер.</li>
+          <li>Крипер сказал правду: виноват скелет.</li>
+          <li>Скелет солгал: он не невиновен.</li>
+          <li>Житель солгал: крипер не врёт.</li>
+        </ul>
+        <p><strong>Правдиво ровно одно показание.</strong></p>
+      </div>
+
+      <div class="scan-panel pixel-panel">
+<span class="coordinates__label">ПРОВЕРКА ИГРОКА</span>
+
+<div class="scan-row"><span>Здоровье</span><strong class="scan-ok">✔</strong></div>
+<div class="scan-row"><span>Инвентарь</span><strong class="scan-warning">1/9</strong></div>
+<div class="scan-row"><span>Экипировка</span><strong class="scan-error">✖</strong></div>
+<div class="scan-row"><span>Готовность</span><strong class="scan-error">✖</strong></div>
+</div>
+
+<div class="coordinates pixel-panel">
+<span class="coordinates__label">МИССИЯ №2</span>
+
+<p><strong>Подготовка</strong></p>
+
+<p>Цель:</p>
+
+<p style="font-size:22px;">☐ Экипироваться</p>
+
+<p class="mission-clue">После выполнения<br>вернуться в систему.</p>
+</div>
+
+<div class="artifact-preview pixel-panel">
+<p style="font-size:20px;color:#9fe870;">Ожидание выполнения задания...</p>
+<p style="font-size:26px;">▌</p>
+</div>
+
+<button id="restartButton"  class="secondary-button" type="button">
+        ПРОЙТИ ЕЩЁ РАЗ
+      </button>
+    </section>
+  </main>
+
+  <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
